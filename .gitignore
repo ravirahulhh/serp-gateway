@@ -1,0 +1,29 @@
+# Binary
+gateway
+gateway.log
+*.exe
+
+# Go
+/vendor/
+*.test
+*.out
+go.work
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+.env
+docker-compose.yml
+some.json
+
+# Reference docs
+serp.md
+qianfan.md
+serperapi.md
