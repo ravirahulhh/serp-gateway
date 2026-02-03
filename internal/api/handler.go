@@ -25,7 +25,42 @@ func NewHandler(c cache.Cache, agg *aggregator.Aggregator, cacheTTL time.Duratio
 	return &Handler{Cache: c, Aggregator: agg, CacheTTL: cacheTTL}
 }
 
-// Search handles POST /search (serp.md unified API).
+// Health godoc
+//
+//	@Summary		Health check
+//	@Description	Returns service health status.
+//	@Tags			health
+//	@Produce		json
+//	@Success		200	{object}	map[string]string	"status: ok"
+//	@Router			/health [get]
+func (h *Handler) Health(c *gin.Context) {
+	c.JSON(200, gin.H{"status": "ok"})
+}
+
+// Ready godoc
+//
+//	@Summary		Readiness check
+//	@Description	Returns service readiness status.
+//	@Tags			health
+//	@Produce		json
+//	@Success		200	{object}	map[string]string	"status: ready"
+//	@Router			/ready [get]
+func (h *Handler) Ready(c *gin.Context) {
+	c.JSON(200, gin.H{"status": "ready"})
+}
+
+// Search godoc
+//
+//	@Summary		Search
+//	@Description	Unified search across configured engines. Optional cache and top_k (1-50).
+//	@Tags			search
+//	@Accept			json
+//	@Produce		json
+//	@Param			body	body		SearchRequestDTO	true	"Search request"
+//	@Success		200		{object}	SearchResponseDTO	"Search results"
+//	@Failure		400		{object}	map[string]string	"Invalid request"
+//	@Failure		500		{object}	map[string]string	"Server error"
+//	@Router			/search [post]
 func (h *Handler) Search(c *gin.Context) {
 	var body SearchRequestDTO
 	if err := c.ShouldBindJSON(&body); err != nil {

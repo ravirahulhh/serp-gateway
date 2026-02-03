@@ -1,0 +1,127 @@
+basePath: /
+definitions:
+  internal_api.SearchItemDTO:
+    properties:
+      extra:
+        additionalProperties: true
+        type: object
+      language:
+        type: string
+      publish_time:
+        type: string
+      rank_in_engine:
+        type: integer
+      snippet:
+        type: string
+      source_engine:
+        type: string
+      title:
+        type: string
+      unified_rank:
+        type: integer
+      url:
+        type: string
+    type: object
+  internal_api.SearchRequestDTO:
+    properties:
+      country:
+        type: string
+      language:
+        type: string
+      query:
+        type: string
+      search_engines:
+        items:
+          type: string
+        type: array
+      top_k:
+        type: integer
+    required:
+    - query
+    type: object
+  internal_api.SearchResponseDTO:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/internal_api.SearchItemDTO'
+        type: array
+      query:
+        type: string
+      used_engines:
+        items:
+          type: string
+        type: array
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: Unified search API aggregating multiple search engines.
+  title: SERP Proxy API
+  version: "1.0"
+paths:
+  /health:
+    get:
+      description: Returns service health status.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'status: ok'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Health check
+      tags:
+      - health
+  /ready:
+    get:
+      description: Returns service readiness status.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'status: ready'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Readiness check
+      tags:
+      - health
+  /search:
+    post:
+      consumes:
+      - application/json
+      description: Unified search across configured engines. Optional cache and top_k
+        (1-50).
+      parameters:
+      - description: Search request
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_api.SearchRequestDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Search results
+          schema:
+            $ref: '#/definitions/internal_api.SearchResponseDTO'
+        "400":
+          description: Invalid request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Search
+      tags:
+      - search
+swagger: "2.0"
