@@ -1,5 +1,5 @@
-# Binary
-gateway
+# Binary (root only; cmd/gateway/ is source)
+/gateway
 gateway.log
 *.exe
 
