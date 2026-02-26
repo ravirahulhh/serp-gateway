@@ -12,6 +12,7 @@ import (
 	"github.com/redis/go-redis/v9"
 
 	"serp-proxy/internal/adapter/qianfan"
+	"serp-proxy/internal/adapter/serpapi"
 	"serp-proxy/internal/adapter/serper"
 	"serp-proxy/internal/aggregator"
 	"serp-proxy/internal/api"
@@ -49,14 +50,22 @@ func main() {
 		}
 		engines["baidu"] = qianfan.NewClient(cfg.QianfanAPIKey, opts...)
 	}
+	if cfg.SerpAPIKey != "" {
+		opts := []serpapi.ClientOption{serpapi.WithBaseURL(cfg.SerpAPIBaseURL)}
+		if cfg.SerpAPIInsecureSkipVerify {
+			opts = append(opts, serpapi.WithInsecureSkipVerify(true))
+		}
+		engines["yandex"] = serpapi.NewClient(cfg.SerpAPIKey, opts...)
+	}
 	if len(engines) == 0 {
-		log.Fatal("at least one of SERPER_API_KEY or QIANFAN_API_KEY must be set")
+		log.Fatal("at least one of SERPER_API_KEY, QIANFAN_API_KEY, or SERPAPI_API_KEY must be set")
 	}
 
 	registry := aggregator.NewMapRegistry(engines)
 	agg := aggregator.New(registry,
 		aggregator.WithEngineWeight("google", cfg.WeightGoogle),
 		aggregator.WithEngineWeight("baidu", cfg.WeightBaidu),
+		aggregator.WithEngineWeight("yandex", cfg.WeightYandex),
 	)
 
 	var c cache.Cache

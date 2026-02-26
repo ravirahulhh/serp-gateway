@@ -21,6 +21,11 @@ type Config struct {
 	QianfanBaseURL            string
 	QianfanInsecureSkipVerify bool
 
+	// SerpApi (Yandex Search)
+	SerpAPIKey                 string
+	SerpAPIBaseURL             string
+	SerpAPIInsecureSkipVerify bool
+
 	// Cache
 	RedisAddr string
 	CacheTTL  time.Duration
@@ -28,6 +33,7 @@ type Config struct {
 	// Engine weights (optional)
 	WeightGoogle float64
 	WeightBaidu  float64
+	WeightYandex float64
 }
 
 // Load reads config from environment.
@@ -37,11 +43,15 @@ func Load() *Config {
 		SerperAPIKey:              os.Getenv("SERPER_API_KEY"),
 		SerperBaseURL:             getEnv("SERPER_BASE_URL", "https://google.serper.dev"),
 		QianfanAPIKey:             os.Getenv("QIANFAN_API_KEY"),
-		QianfanBaseURL:            getEnv("QIANFAN_BASE_URL", "https://qianfan.baidubce.com"),
-		QianfanInsecureSkipVerify: getEnvBool("QIANFAN_INSECURE_SKIP_VERIFY"),
-		RedisAddr:                 os.Getenv("REDIS_ADDR"),
+		QianfanBaseURL:             getEnv("QIANFAN_BASE_URL", "https://qianfan.baidubce.com"),
+		QianfanInsecureSkipVerify:  getEnvBool("QIANFAN_INSECURE_SKIP_VERIFY"),
+		SerpAPIKey:                 os.Getenv("SERPAPI_API_KEY"),
+		SerpAPIBaseURL:             getEnv("SERPAPI_BASE_URL", "https://serpapi.com"),
+		SerpAPIInsecureSkipVerify:   getEnvBool("SERPAPI_INSECURE_SKIP_VERIFY"),
+		RedisAddr:                  os.Getenv("REDIS_ADDR"),
 		WeightGoogle:              1.0,
 		WeightBaidu:               1.0,
+		WeightYandex:              1.0,
 	}
 	if s := os.Getenv("CACHE_TTL_MINUTES"); s != "" {
 		if m, err := strconv.Atoi(s); err == nil && m > 0 {
@@ -59,6 +69,11 @@ func Load() *Config {
 	if s := os.Getenv("WEIGHT_BAIDU"); s != "" {
 		if w, err := strconv.ParseFloat(s, 64); err == nil {
 			c.WeightBaidu = w
+		}
+	}
+	if s := os.Getenv("WEIGHT_YANDEX"); s != "" {
+		if w, err := strconv.ParseFloat(s, 64); err == nil {
+			c.WeightYandex = w
 		}
 	}
 	return c

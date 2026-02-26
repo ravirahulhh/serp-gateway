@@ -29,7 +29,7 @@ type Aggregator struct {
 func New(registry EngineRegistry, opts ...Option) *Aggregator {
 	a := &Aggregator{
 		registry:      registry,
-		EngineWeights: map[string]float64{"google": 1.0, "baidu": 1.0},
+		EngineWeights: map[string]float64{"google": 1.0, "baidu": 1.0, "yandex": 1.0},
 		WRank:         1.0,
 	}
 	for _, o := range opts {
