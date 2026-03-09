@@ -13,4 +13,4 @@ type SearchRequest struct {
 const DefaultTopK = 10
 
 // DefaultSearchEngines is the default search engines when not specified.
-var DefaultSearchEngines = []string{"baidu"}
+var DefaultSearchEngines = []string{"google", "yandex"}
